@@ -1,0 +1,57 @@
+name: Haskell CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - '**'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-lint-test:
+    name: Build, Lint and Test (Stack)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Haskell (Stack)
+        uses: haskell/actions/setup@v2
+        with:
+          enable-stack: true
+          stack-version: latest
+
+      - name: Cache Stack (global and project work dirs)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.stack
+            ./**/.stack-work
+          key: ${{ runner.os }}-stack-${{ hashFiles('**/stack.yaml.lock') }}-${{ hashFiles('**/*.cabal', '**/package.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-stack-
+
+      - name: Install HLint
+        run: |
+          stack --no-terminal install hlint
+          echo "$HOME/.local/bin" >> $GITHUB_PATH
+          hlint --version
+
+      - name: Lint (HLint)
+        run: hlint .
+
+      - name: Stack setup (install GHC toolchain per resolver)
+        run: stack --no-terminal setup
+
+      - name: Build
+        run: stack --no-terminal build --fast --test --no-run-tests
+
+      - name: Test
+        run: stack --no-terminal test --fast

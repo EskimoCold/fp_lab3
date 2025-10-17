@@ -1,0 +1,47 @@
+cabal-version:      2.4
+name:               my-lab3
+version:            0.1.0.0
+build-type:         Simple
+
+common common-settings
+  default-language: Haskell2010
+  ghc-options:      -Wall
+
+library
+  import:            common-settings
+  hs-source-dirs:    src
+  exposed-modules:
+    Types,
+    CLI,
+    Interpolation.Linear,
+    Interpolation.Newton,
+    StreamLoop
+  build-depends:
+    base                 >=4.14 && <5,
+    containers,
+    optparse-applicative >=0.17,
+    text                 >=1.2
+
+executable my_lab3
+  import:           common-settings
+  hs-source-dirs:   app
+  main-is:          Main.hs
+  build-depends:
+    base                 >=4.14 && <5,
+    my-lab3,
+    optparse-applicative >=0.17,
+    text                 >=1.2
+
+test-suite my_lab3-test
+  import:           common-settings
+  type:             exitcode-stdio-1.0
+  hs-source-dirs:   test
+  main-is:          Spec.hs
+  build-depends:
+    base                 >=4.14 && <5,
+    my-lab3,
+    hspec                >=2.11,
+    QuickCheck           >=2.14,
+    text                 >=1.2
+  default-language:  Haskell2010
+
